@@ -102,6 +102,7 @@
     <Compile Include="UnitOwnerRegistrationItem.cs" />
     <Compile Include="UnitOwnerShips.cs" />
     <Compile Include="User.cs" />
+    <Compile Include="Validation\ValidationResult.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Entities\" />
