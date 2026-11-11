@@ -11,6 +11,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using REMS.UI.Base;
+
 
 namespace REMS.UI.Client_Roles.UnitOwner
 {
@@ -66,376 +68,343 @@ namespace REMS.UI.Client_Roles.UnitOwner
         /// </summary>
         private BindingList<UnitOwnerRegistrationItem> _Co_Owners = new BindingList<UnitOwnerRegistrationItem>();
 
-        public frmRegistrationUnitOwner(int CuurentClientID)
-        {
-            InitializeComponent();
 
-            this._CuurentClientID = CuurentClientID;
-
-            _InitializeForm();
-        }
-
-
-        [Conditional("DEBUG")]
-        private void _DebugTrace(string message)
-        {
-            Debug.WriteLine($"[{nameof(frmManageUnitCoOwners)}] {message}");
-        }
-
-        private decimal _GetCurrentOwnerPercentage()
-        {
-            if (decimal.TryParse(
-                txtOwnershipPercentage.Text,
-                out decimal percentage))
+        #region Constructors 
+            public frmRegistrationUnitOwner(int CuurentClientID)
             {
-                return percentage;
+                InitializeComponent();
+
+                this._CuurentClientID = CuurentClientID;
+
+                _InitializeForm();
             }
 
-            return 0m;
-        }
+        #endregion
 
-        /// <summary>
-        /// Recalculates the ownership summary using the current owners list
-        /// and updates the displayed owner count.
-        /// </summary>
-        private void _CalculateOwnershipSummary()
-        {
-            TotalPercentage =
-                _Co_Owners.Sum(owner => owner.OwnershipPercentage) + _GetCurrentOwnerPercentage();
 
-            _UpdatePersonCount();
-        }
+        #region Initialaization
 
-        private void Frm_TotalPercentageChanged(object sender, EventArgs e)
-        {
-            // Refresh the ownership summary displayed to the user.
+            /// <summary>
+            /// Configures the owners grid and binds it to the owners list.
+            /// </summary>
+            private void _InitializeOwnersGrid()
+            {
+                dgvUnitCoOwner.AutoGenerateColumns = false;
 
-            lblTotalPercentage.Text =
-                $"{TotalPercentage}%";
+                _InitializeUnitCoOwnerColumns();
 
-            lblRemainingPercentage.Text =
-                $"{100m - TotalPercentage}%";
-        }
+                _InitializeUnitCoOwnerStyle();
 
-        /// <summary>
-        /// Return the total number of owners,
-        /// including the current client and all added co-owner. 
-        /// </summary>
-        private int _GetPersonCount()
-        {
-            return (this._CuurentClientID != -1 ? 1 : 0) + this._Co_Owners.Count;
-        }
+                dgvUnitCoOwner.DataSource = _Co_Owners;
+            }
 
-        /// <summary>
-        /// Configures the owners grid and binds it to the owners list.
-        /// </summary>
-        private void _InitializeOwnersGrid()
-        {
-            dgvUnitCoOwner.AutoGenerateColumns = false;
 
-            _InitializeUnitCoOwnerColumns();
+            /// <summary>
+            /// Creates and configures the columns used to display
+            /// and edit unit co-owner information.
+            /// </summary>
+            private void _InitializeUnitCoOwnerColumns()
+            {
+                dgvUnitCoOwner.AutoGenerateColumns = false;
 
-            _InitializeUnitCoOwnerStyle();
+                DataGridViewTextBoxColumn colFullName =
+                    new DataGridViewTextBoxColumn();
 
-            dgvUnitCoOwner.DataSource = _Co_Owners;
-        }
-
-        /// <summary>
-        /// Creates and configures the columns used to display
-        /// and edit unit co-owner information.
-        /// </summary>
-        private void _InitializeUnitCoOwnerColumns()
-        {
-            dgvUnitCoOwner.AutoGenerateColumns = false;
-
-            DataGridViewTextBoxColumn colFullName =
-                new DataGridViewTextBoxColumn();
-
-            colFullName.Name = "colFullName";
-            colFullName.HeaderText = "الاسم الكامل";
-            colFullName.DataPropertyName =
-                nameof(UnitOwnerRegistrationItem.FullName);
+                colFullName.Name = "colFullName";
+                colFullName.HeaderText = "الاسم الكامل";
+                colFullName.DataPropertyName =
+                    nameof(UnitOwnerRegistrationItem.FullName);
              
-            dgvUnitCoOwner.Columns.Add(colFullName);
+                dgvUnitCoOwner.Columns.Add(colFullName);
 
 
-            DataGridViewTextBoxColumn colNationalNo =
-                new DataGridViewTextBoxColumn();
+                DataGridViewTextBoxColumn colNationalNo =
+                    new DataGridViewTextBoxColumn();
 
-            colNationalNo.Name = "colNationalNo";
-            colNationalNo.HeaderText = "الرقم الوطني";
-            colNationalNo.DataPropertyName =
-                nameof(UnitOwnerRegistrationItem.NationalNo);
+                colNationalNo.Name = "colNationalNo";
+                colNationalNo.HeaderText = "الرقم الوطني";
+                colNationalNo.DataPropertyName =
+                    nameof(UnitOwnerRegistrationItem.NationalNo);
 
-            dgvUnitCoOwner.Columns.Add(colNationalNo);
+                dgvUnitCoOwner.Columns.Add(colNationalNo);
 
 
-            DataGridViewTextBoxColumn colPhoneNumber =
-                new DataGridViewTextBoxColumn();
+                DataGridViewTextBoxColumn colPhoneNumber =
+                    new DataGridViewTextBoxColumn();
 
-            colPhoneNumber.Name = "colPhoneNumber";
-            colPhoneNumber.HeaderText = "رقم الهاتف";
-            colPhoneNumber.DataPropertyName =
-                nameof(UnitOwnerRegistrationItem.PhoneNumber);
+                colPhoneNumber.Name = "colPhoneNumber";
+                colPhoneNumber.HeaderText = "رقم الهاتف";
+                colPhoneNumber.DataPropertyName =
+                    nameof(UnitOwnerRegistrationItem.PhoneNumber);
 
-            dgvUnitCoOwner.Columns.Add(colPhoneNumber);
+                dgvUnitCoOwner.Columns.Add(colPhoneNumber);
 
 
-            DataGridViewTextBoxColumn colDeedNumber =
-                new DataGridViewTextBoxColumn();
+                DataGridViewTextBoxColumn colDeedNumber =
+                    new DataGridViewTextBoxColumn();
 
-            colDeedNumber.Name = "colDeedNumber";
-            colDeedNumber.HeaderText = "رقم الصك";
-            colDeedNumber.DataPropertyName =
-                nameof(UnitOwnerRegistrationItem.DeedNumber);
+                colDeedNumber.Name = "colDeedNumber";
+                colDeedNumber.HeaderText = "رقم الصك";
+                colDeedNumber.DataPropertyName =
+                    nameof(UnitOwnerRegistrationItem.DeedNumber);
 
-            dgvUnitCoOwner.Columns.Add(colDeedNumber);
+                dgvUnitCoOwner.Columns.Add(colDeedNumber);
 
 
-            DataGridViewTextBoxColumn colOwnershipPercentage =
-                new DataGridViewTextBoxColumn();
+                DataGridViewTextBoxColumn colOwnershipPercentage =
+                    new DataGridViewTextBoxColumn();
 
-            colOwnershipPercentage.Name = "colOwnershipPercentage";
-            colOwnershipPercentage.HeaderText = "نسبة الملكية";
-            colOwnershipPercentage.DataPropertyName =
-                nameof(UnitOwnerRegistrationItem.OwnershipPercentage);
+                colOwnershipPercentage.Name = "colOwnershipPercentage";
+                colOwnershipPercentage.HeaderText = "نسبة الملكية";
+                colOwnershipPercentage.DataPropertyName =
+                    nameof(UnitOwnerRegistrationItem.OwnershipPercentage);
 
-            dgvUnitCoOwner.Columns.Add(colOwnershipPercentage);
+                dgvUnitCoOwner.Columns.Add(colOwnershipPercentage);
 
 
-            DataGridViewCheckBoxColumn colIsOwnershipRepresentative =
-                new DataGridViewCheckBoxColumn();
+                DataGridViewCheckBoxColumn colIsOwnershipRepresentative =
+                    new DataGridViewCheckBoxColumn();
 
-            colIsOwnershipRepresentative.Name =
-                "colIsOwnershipRepresentative";
+                colIsOwnershipRepresentative.Name =
+                    "colIsOwnershipRepresentative";
 
-            colIsOwnershipRepresentative.HeaderText =
-                "ممثل الملاك";
+                colIsOwnershipRepresentative.HeaderText =
+                    "ممثل الملاك";
 
-            colIsOwnershipRepresentative.DataPropertyName =
-                nameof(UnitOwnerRegistrationItem.IsOwnershipRepresentative);
+                colIsOwnershipRepresentative.DataPropertyName =
+                    nameof(UnitOwnerRegistrationItem.IsOwnershipRepresentative);
 
-            colIsOwnershipRepresentative.Width = 100;
+                colIsOwnershipRepresentative.Width = 100;
 
-            dgvUnitCoOwner.Columns.Add(colIsOwnershipRepresentative);
+                dgvUnitCoOwner.Columns.Add(colIsOwnershipRepresentative);
 
 
-            DataGridViewButtonColumn btnDelete =
-                new DataGridViewButtonColumn();
+                DataGridViewButtonColumn btnDelete =
+                    new DataGridViewButtonColumn();
 
-            btnDelete.Name = "Delete";
-            btnDelete.HeaderText = "حذف";
-            btnDelete.Text = "حذف";
-            btnDelete.UseColumnTextForButtonValue = true;
-            btnDelete.FlatStyle = FlatStyle.Standard;
-            btnDelete.Width = 80;
+                btnDelete.Name = "Delete";
+                btnDelete.HeaderText = "حذف";
+                btnDelete.Text = "حذف";
+                btnDelete.UseColumnTextForButtonValue = true;
+                btnDelete.FlatStyle = FlatStyle.Standard;
+                btnDelete.Width = 80;
 
-            dgvUnitCoOwner.Columns.Add(btnDelete);
+                dgvUnitCoOwner.Columns.Add(btnDelete);
 
 
-            dgvUnitCoOwner.Columns["colFullName"].ReadOnly = true;
-            dgvUnitCoOwner.Columns["colNationalNo"].ReadOnly = true;
-            dgvUnitCoOwner.Columns["colPhoneNumber"].ReadOnly = true;
+                dgvUnitCoOwner.Columns["colFullName"].ReadOnly = true;
+                dgvUnitCoOwner.Columns["colNationalNo"].ReadOnly = true;
+                dgvUnitCoOwner.Columns["colPhoneNumber"].ReadOnly = true;
 
-            dgvUnitCoOwner.Columns["colDeedNumber"].ReadOnly = false;
-            dgvUnitCoOwner.Columns["colOwnershipPercentage"].ReadOnly = false;
+                dgvUnitCoOwner.Columns["colDeedNumber"].ReadOnly = false;
+                dgvUnitCoOwner.Columns["colOwnershipPercentage"].ReadOnly = false;
 
-            dgvUnitCoOwner.Columns["colIsOwnershipRepresentative"].ReadOnly = false;
+                dgvUnitCoOwner.Columns["colIsOwnershipRepresentative"].ReadOnly = false;
 
-            dgvUnitCoOwner.CellContentClick += dgvUnitCoOwner_CellContentClick;
-        }
-
-        /// <summary>
-        /// Applies the visual and interaction settings
-        /// for the unit co-owners grid.
-        /// </summary>
-        private void _InitializeUnitCoOwnerStyle()
-        {
-            dgvUnitCoOwner.RightToLeft = RightToLeft.Yes;
-            dgvUnitCoOwner.EnableHeadersVisualStyles = false;
-
-            // الشكل العام
-            dgvUnitCoOwner.BorderStyle = BorderStyle.None;
-            dgvUnitCoOwner.BackgroundColor = Color.White;
-            dgvUnitCoOwner.GridColor = Color.FromArgb(230, 230, 230);
-            dgvUnitCoOwner.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dgvUnitCoOwner.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dgvUnitCoOwner.RowHeadersVisible = false;
-
-            // الهيدر
-            dgvUnitCoOwner.ColumnHeadersHeight = 45;
-            dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.BackColor = Color.White;
-            dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
-            dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Cairo", 10, FontStyle.Bold);
-            dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.Alignment =
-                DataGridViewContentAlignment.MiddleCenter;
-
-            // الصفوف
-            dgvUnitCoOwner.RowTemplate.Height = 50;
-            dgvUnitCoOwner.DefaultCellStyle.BackColor = Color.White;
-            dgvUnitCoOwner.DefaultCellStyle.ForeColor = Color.FromArgb(50, 50, 50);
-            dgvUnitCoOwner.DefaultCellStyle.Font =
-                new Font("Cairo", 10, FontStyle.Regular);
-            dgvUnitCoOwner.DefaultCellStyle.Alignment =
-                DataGridViewContentAlignment.MiddleCenter;
-
-            // ========================
-            // إعدادات زر التعديل
-            // ========================
-            //dgvUnitCoOwner.Columns["Edit"].DefaultCellStyle.Font =
-            //    new Font("Cairo", 9, FontStyle.Bold);
-
-            //dgvUnitCoOwner.Columns["Edit"].DefaultCellStyle.Alignment =
-            //    DataGridViewContentAlignment.MiddleCenter;
-
-            //dgvUnitCoOwner.Columns["Edit"].DefaultCellStyle.SelectionBackColor =
-            //    Color.FromArgb(225, 238, 252);
-
-            //dgvUnitCoOwner.Columns["Edit"].DefaultCellStyle.SelectionForeColor =
-            //    Color.FromArgb(25, 90, 165);
-
-
-            // ========================
-            // إعدادات زر الحذف
-            // ========================
-            dgvUnitCoOwner.Columns["Delete"].DefaultCellStyle.Font =
-                new Font("Cairo", 9, FontStyle.Bold);
-
-            dgvUnitCoOwner.Columns["Delete"].DefaultCellStyle.Alignment =
-                DataGridViewContentAlignment.MiddleCenter;
-
-            dgvUnitCoOwner.Columns["Delete"].DefaultCellStyle.SelectionBackColor =
-                Color.FromArgb(255, 232, 232);
-
-            dgvUnitCoOwner.Columns["Delete"].DefaultCellStyle.SelectionForeColor =
-                Color.FromArgb(170, 35, 35);
-
-            // الصف المتناوب
-            dgvUnitCoOwner.AlternatingRowsDefaultCellStyle.BackColor =
-                Color.FromArgb(248, 248, 248);
-
-            // التحديد
-            dgvUnitCoOwner.DefaultCellStyle.SelectionBackColor =
-                Color.FromArgb(235, 245, 255);
-            dgvUnitCoOwner.DefaultCellStyle.SelectionForeColor = Color.Black;
-
-            // الحجم
-            dgvUnitCoOwner.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvUnitCoOwner.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvUnitCoOwner.MultiSelect = false;
-            dgvUnitCoOwner.AllowUserToAddRows = false;
-            dgvUnitCoOwner.AllowUserToResizeRows = false;
-
-            dgvUnitCoOwner.EnableHeadersVisualStyles = false;
-
-            dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.BackColor = Color.White;
-            dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
-
-            // هذا السطر هو المهم:
-            dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.White;
-            dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.Black;
-        }
-
-        private void dgvUnitCoOwner_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0)
-                return;
-
-            if (dgvUnitCoOwner.Columns[e.ColumnIndex].Name != "Delete")
-                return;
-
-            UnitOwnerRegistrationItem owner =
-                dgvUnitCoOwner.Rows[e.RowIndex].DataBoundItem
-                as UnitOwnerRegistrationItem;
-
-            if (owner == null)
-                return;
-
-            this._Co_Owners.Remove(owner);
-
-            //_CalculateOwnershipSummary();
-        }
-
-        private void _InitializeForm()
-        {
-            _InitializeOwnersGrid();
-
-            _InitializeDefultValue();
-
-            TotalPercentageChanged += Frm_TotalPercentageChanged;
-            _Co_Owners.ListChanged += _Owners_ListChanged;
-        }
-
-        /// <summary>
-        /// Responds to changes in the owners collection
-        /// and refreshes ownership summary information.
-        /// </summary>
-        private void _Owners_ListChanged(object sender, ListChangedEventArgs e)
-        {
-            switch (e.ListChangedType)
-            {
-                case ListChangedType.ItemAdded:
-                case ListChangedType.ItemDeleted:
-                case ListChangedType.Reset:
-
-                    _CalculateOwnershipSummary();
-
-                    break;
-
-                case ListChangedType.ItemChanged:
-
-                    if (e.PropertyDescriptor?.Name ==
-                        nameof(UnitOwnerRegistrationItem.OwnershipPercentage))
-                    {
-                        _CalculateOwnershipSummary();
-                    }
-
-                    break;
+                dgvUnitCoOwner.CellContentClick += dgvUnitCoOwner_CellContentClick;
             }
 
-            if (e.ListChangedType == ListChangedType.ItemChanged &&
-            e.NewIndex >= 0 &&
-            e.NewIndex < _Co_Owners.Count)
+
+            /// <summary>
+            /// Applies the visual and interaction settings
+            /// for the unit co-owners grid.
+            /// </summary>
+            private void _InitializeUnitCoOwnerStyle()
             {
-                UnitOwnerRegistrationItem owner =
-                    _Co_Owners[e.NewIndex];
+                dgvUnitCoOwner.RightToLeft = RightToLeft.Yes;
+                dgvUnitCoOwner.EnableHeadersVisualStyles = false;
+
+                // الشكل العام
+                dgvUnitCoOwner.BorderStyle = BorderStyle.None;
+                dgvUnitCoOwner.BackgroundColor = Color.White;
+                dgvUnitCoOwner.GridColor = Color.FromArgb(230, 230, 230);
+                dgvUnitCoOwner.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+                dgvUnitCoOwner.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+                dgvUnitCoOwner.RowHeadersVisible = false;
+
+                // الهيدر
+                dgvUnitCoOwner.ColumnHeadersHeight = 45;
+                dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.BackColor = Color.White;
+                dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+                dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.Font =
+                    new Font("Cairo", 10, FontStyle.Bold);
+                dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+
+                // الصفوف
+                dgvUnitCoOwner.RowTemplate.Height = 50;
+                dgvUnitCoOwner.DefaultCellStyle.BackColor = Color.White;
+                dgvUnitCoOwner.DefaultCellStyle.ForeColor = Color.FromArgb(50, 50, 50);
+                dgvUnitCoOwner.DefaultCellStyle.Font =
+                    new Font("Cairo", 10, FontStyle.Regular);
+                dgvUnitCoOwner.DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+
+                // ========================
+                // إعدادات زر التعديل
+                // ========================
+                //dgvUnitCoOwner.Columns["Edit"].DefaultCellStyle.Font =
+                //    new Font("Cairo", 9, FontStyle.Bold);
+
+                //dgvUnitCoOwner.Columns["Edit"].DefaultCellStyle.Alignment =
+                //    DataGridViewContentAlignment.MiddleCenter;
+
+                //dgvUnitCoOwner.Columns["Edit"].DefaultCellStyle.SelectionBackColor =
+                //    Color.FromArgb(225, 238, 252);
+
+                //dgvUnitCoOwner.Columns["Edit"].DefaultCellStyle.SelectionForeColor =
+                //    Color.FromArgb(25, 90, 165);
+
+
+                // ========================
+                // إعدادات زر الحذف
+                // ========================
+                dgvUnitCoOwner.Columns["Delete"].DefaultCellStyle.Font =
+                    new Font("Cairo", 9, FontStyle.Bold);
+
+                dgvUnitCoOwner.Columns["Delete"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+
+                dgvUnitCoOwner.Columns["Delete"].DefaultCellStyle.SelectionBackColor =
+                    Color.FromArgb(255, 232, 232);
+
+                dgvUnitCoOwner.Columns["Delete"].DefaultCellStyle.SelectionForeColor =
+                    Color.FromArgb(170, 35, 35);
+
+                // الصف المتناوب
+                dgvUnitCoOwner.AlternatingRowsDefaultCellStyle.BackColor =
+                    Color.FromArgb(248, 248, 248);
+
+                // التحديد
+                dgvUnitCoOwner.DefaultCellStyle.SelectionBackColor =
+                    Color.FromArgb(235, 245, 255);
+                dgvUnitCoOwner.DefaultCellStyle.SelectionForeColor = Color.Black;
+
+                // الحجم
+                dgvUnitCoOwner.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                dgvUnitCoOwner.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+                dgvUnitCoOwner.MultiSelect = false;
+                dgvUnitCoOwner.AllowUserToAddRows = false;
+                dgvUnitCoOwner.AllowUserToResizeRows = false;
+
+                dgvUnitCoOwner.EnableHeadersVisualStyles = false;
+
+                dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.BackColor = Color.White;
+                dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+
+                // هذا السطر هو المهم:
+                dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.White;
+                dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.Black;
             }
 
-        }
+            private void _InitializeForm()
+            {
+                _InitializeOwnersGrid();
 
-        private void _UpdatePersonCount()
+                _InitializeDefultValue();
+
+                TotalPercentageChanged += Frm_TotalPercentageChanged;
+                _Co_Owners.ListChanged += _CoOwners_ListChanged;
+            }
+
+            private void _InitializeDefultValue()
+            {
+                txtCreationUserID.Text = Global.Global.CourentUser.UserID.ToString();
+                txtCreatedDate.Text = DateTime.Now.ToString();
+
+                _UpdatePersonCount();
+            }
+
+
+        #endregion
+
+
+        #region Ownership Summary
+
+            private decimal _GetCurrentOwnerPercentage()
+            {
+                if (decimal.TryParse(
+                    txtOwnershipPercentage.Text,
+                    out decimal percentage))
+                {
+                    return percentage;
+                }
+
+                return 0m;
+            }
+
+
+            /// <summary>
+            /// Recalculates the ownership summary using the current owners list
+            /// and updates the displayed owner count.
+            /// </summary>
+            private void _CalculateOwnershipSummary()
+            {
+                TotalPercentage =
+                    _Co_Owners.Sum(owner => owner.OwnershipPercentage) + _GetCurrentOwnerPercentage();
+
+                _UpdatePersonCount();
+            }
+
+            private void Frm_TotalPercentageChanged(object sender, EventArgs e)
+            {
+                // Refresh the ownership summary displayed to the user.
+
+                lblTotalPercentage.Text =
+                    $"{TotalPercentage}%";
+
+                lblRemainingPercentage.Text =
+                    $"{100m - TotalPercentage}%";
+            }
+
+
+            /// <summary>
+            /// Return the total number of owners,
+            /// including the current client and all added co-owner. 
+            /// </summary>
+            private int _GetPersonCount()
+            {
+                return (this._CuurentClientID != -1 ? 1 : 0) + this._Co_Owners.Count;
+            }
+
+            private void _UpdatePersonCount()
+            {
+                LabPersonCount.Text = _GetPersonCount().ToString();
+            }
+
+            private void txtOwnershipPercentage_ValueChanged(object sender, EventArgs e)
         {
-            LabPersonCount.Text = _GetPersonCount().ToString();
+            _CalculateOwnershipSummary();
         }
+        #endregion
 
-        /// <summary>
-        /// Initializes the default registration values
-        /// displayed when the form is opened.
-        /// </summary>
-        private void _InitializeDefultValue()
-        {
-            txtCreationUserID.Text = Global.Global.CourentUser.UserID.ToString();
-            txtCreatedDate.Text = DateTime.Now.ToString();
 
-            _UpdatePersonCount();
-        }
+        #region Unit Selection
 
-        private void FrmFindProperty_PropertyAndUnitSelected(object sender, PropertyAndUnitSelectedEventArgs e)
-        {
-            this._selectedUnitID = e.Unit.UnitID;
+            /// <summary>
+            /// Initializes the default registration values
+            /// displayed when the form is opened.
+            /// </summary>
+            private void FrmFindProperty_PropertyAndUnitSelected(object sender, PropertyAndUnitSelectedEventArgs e)
+            {
+                this._selectedUnitID = e.Unit.UnitID;
 
-            txtSelectedUnitID.Text = e.Unit.UnitNumber.ToString() + " - " + e.Unit.BuildingNumber + " - " + e.Property.PropertyName; 
-        } 
+                txtSelectedUnitID.Text = e.Unit.UnitNumber.ToString() + " - " + e.Unit.BuildingNumber + " - " + e.Property.PropertyName; 
+            } 
 
-        private void btnSelectUnit_Click(object sender, EventArgs e)
-        {
-            frmFindPropertyBasicInfo frm = new frmFindPropertyBasicInfo();
-            frm.PropertyAndUnitSelected += FrmFindProperty_PropertyAndUnitSelected;
-            frm.ShowDialog();
-        }
+            private void btnSelectUnit_Click(object sender, EventArgs e)
+            {
+                frmFindPropertyBasicInfo frm = new frmFindPropertyBasicInfo();
+                frm.PropertyAndUnitSelected += FrmFindProperty_PropertyAndUnitSelected;
+                frm.ShowDialog();
+            }
 
-        private void btnAddCoOwner_Click(object sender, EventArgs e)
+        #endregion
+
+
+        #region Co-Owner Management
+
+            private void btnAddCoOwner_Click(object sender, EventArgs e)
         {
             frmManageUnitCoOwners frm = new frmManageUnitCoOwners();
             frm.UnitCoOwnerSelected += FrmManageUnitCoOwners_UnitCoOwnerSelected;
@@ -443,43 +412,45 @@ namespace REMS.UI.Client_Roles.UnitOwner
         }
 
 
-        /// <summary>
-        /// Determines whether the specified client has already
-        /// been added to the owners list.
-        /// </summary>
-        /// <param name="clientID">The client ID to check.</param>
-        /// <returns>
-        /// True if the client already exists in the owners list;
-        /// otherwise, false.
-        /// </returns>
-        private bool _OwnerAlreadyExists(int ClientID)  
-        {
-            if (this._Co_Owners == null)
+            /// <summary>
+            /// Determines whether the specified client has already
+            /// been added to the owners list.
+            /// </summary>
+            /// <param name="clientID">The client ID to check.</param>
+            /// <returns>
+            /// True if the client already exists in the owners list;
+            /// otherwise, false.
+            /// </returns>
+            private bool _OwnerAlreadyExists(int ClientID)  
             {
-                return false;
+                if (this._Co_Owners == null)
+                {
+                    return false;
+                }
+
+                return this._Co_Owners.Any(Owner => Owner.ClientID == ClientID) || this._CuurentClientID == ClientID; 
             }
 
-            return this._Co_Owners.Any(Owner => Owner.ClientID == ClientID) || this._CuurentClientID == ClientID; 
-        }
 
-        /// <summary>
-        /// Returns all owners participating in the current ownership registration,
-        /// including the current owner and all added co-owners.
-        /// </summary>
-        private List<UnitOwnerRegistrationItem> _GetAllOwners()
-        {
-            List<UnitOwnerRegistrationItem> owners =
-                new List<UnitOwnerRegistrationItem>();
+            /// <summary>
+            /// Returns all owners participating in the current ownership registration,
+            /// including the current owner and all added co-owners.
+            /// </summary>
+            private List<UnitOwnerRegistrationItem> _GetAllOwners()
+            {
+                List<UnitOwnerRegistrationItem> owners =
+                    new List<UnitOwnerRegistrationItem>();
 
-            if (_CurrentOwner != null)
-                owners.Add(_CurrentOwner);
+                if (_CurrentOwner != null)
+                    owners.Add(_CurrentOwner);
 
-            owners.AddRange(_Co_Owners);
+                owners.AddRange(_Co_Owners);
 
-            return owners;
-        }
+                return owners;
+            }
 
-        private void FrmManageUnitCoOwners_UnitCoOwnerSelected(object sender ,UnitCoOwnerSelectedEventArgs e)  
+
+            private void FrmManageUnitCoOwners_UnitCoOwnerSelected(object sender ,UnitCoOwnerSelectedEventArgs e)  
         {
 
             UnitOwnerRegistrationItem SelectedCo_Owner = e.Owner;
@@ -498,12 +469,76 @@ namespace REMS.UI.Client_Roles.UnitOwner
 
         }
 
-        private void btnDelteCoowners_Click(object sender, EventArgs e)
+
+            private void btnDelteCoOwners_Click(object sender, EventArgs e)
         {
             this._Co_Owners.Clear();
         }
 
-        private bool _ValidateForm() 
+
+            private void dgvUnitCoOwner_CellContentClick(object sender, DataGridViewCellEventArgs e)
+            {
+                if (e.RowIndex < 0)
+                    return;
+
+                if (dgvUnitCoOwner.Columns[e.ColumnIndex].Name != "Delete")
+                    return;
+
+                UnitOwnerRegistrationItem owner =
+                    dgvUnitCoOwner.Rows[e.RowIndex].DataBoundItem
+                    as UnitOwnerRegistrationItem;
+
+                if (owner == null)
+                    return;
+
+                this._Co_Owners.Remove(owner);
+
+                //_CalculateOwnershipSummary();
+            }
+
+
+            /// <summary>
+            /// Responds to changes in the owners collection
+            /// and refreshes ownership summary information.
+            /// </summary>
+            private void _CoOwners_ListChanged(object sender, ListChangedEventArgs e)
+            {
+                switch (e.ListChangedType)
+                {
+                    case ListChangedType.ItemAdded:
+                    case ListChangedType.ItemDeleted:
+                    case ListChangedType.Reset:
+
+                        _CalculateOwnershipSummary();
+
+                        break;
+
+                    case ListChangedType.ItemChanged:
+
+                        if (e.PropertyDescriptor?.Name ==
+                            nameof(UnitOwnerRegistrationItem.OwnershipPercentage))
+                        {
+                            _CalculateOwnershipSummary();
+                        }
+
+                        break;
+                }
+
+                if (e.ListChangedType == ListChangedType.ItemChanged &&
+                e.NewIndex >= 0 &&
+                e.NewIndex < _Co_Owners.Count)
+                {
+                    UnitOwnerRegistrationItem owner =
+                        _Co_Owners[e.NewIndex];
+                }
+
+            }
+
+        #endregion
+
+
+        #region Validation
+            private bool _ValidateForm() 
         {
             bool isValid = true;
 
@@ -519,6 +554,11 @@ namespace REMS.UI.Client_Roles.UnitOwner
             return isValid;
 
         }
+
+        #endregion
+
+
+        #region Registration
         private UnitOwnerRegistrationItem _BuildCurrentOwnerRegistration()
         {
             if (!_ValidateForm())
@@ -543,15 +583,18 @@ namespace REMS.UI.Client_Roles.UnitOwner
                 OwnershipPercentage = Convert.ToDecimal(txtOwnershipPercentage.Text),
                 
             } ;
-        }
+        }   
+            private void btnSave_Click(object sender, EventArgs e)
+            {
+                UnitOwnerRegistrationItem CurrentOwnerRegistrationItem
+                    = _BuildCurrentOwnerRegistration();
+            }
 
-        private void btnSave_Click(object sender, EventArgs e)
-        {
-            UnitOwnerRegistrationItem CurrentOwnerRegistrationItem
-                = _BuildCurrentOwnerRegistration();
-        }
+        #endregion
 
-        private void LlAddDeedImage_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+
+        #region Deed Image
+            private void LlAddDeedImage_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             openFileDialog1.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.gif;*.bmp";
 
@@ -571,9 +614,7 @@ namespace REMS.UI.Client_Roles.UnitOwner
             }
         }
 
-        private void txtOwnershipPercentage_ValueChanged(object sender, EventArgs e)
-        {
-            _CalculateOwnershipSummary();
-        }
+        #endregion
+
     }
 }
