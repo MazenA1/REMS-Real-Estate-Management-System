@@ -87,6 +87,7 @@
     <Compile Include="TenantService.cs" />
     <Compile Include="UnitService.cs" />
     <Compile Include="UserService.cs" />
+    <Compile Include="Validation\UnitOwnershipRegistrationValidator.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Interfaces\04.Interfaces.csproj">
