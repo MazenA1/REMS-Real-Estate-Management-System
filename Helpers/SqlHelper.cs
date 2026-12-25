@@ -32,6 +32,30 @@ namespace Helpers
             }
         }
 
+        public static object ExecuteScalar(
+        SqlConnection connection,
+        SqlTransaction transaction,
+        string storedProcedureName,
+        params SqlParameter[] parameters)
+        {
+            using (SqlCommand command =
+                new SqlCommand(
+                    storedProcedureName,
+                    connection,
+                    transaction))
+            {
+                command.CommandType =
+                    CommandType.StoredProcedure;
+
+                if (parameters != null &&
+                    parameters.Length > 0)
+                {
+                    command.Parameters.AddRange(parameters);
+                }
+
+                return command.ExecuteScalar();
+            }
+        }
         public static int ExecuteNonQuery(string spName, params SqlParameter[] parameters)
         {
             try
@@ -87,6 +111,39 @@ namespace Helpers
             catch(Exception ex)
             {
                 throw;
+            }
+        }
+
+        public static DataTable ExecuteDataTable(
+            SqlConnection connection,
+            SqlTransaction transaction,
+            string storedProcedureName,
+            params SqlParameter[] parameters)
+        {
+            using (SqlCommand command =
+                new SqlCommand(
+                    storedProcedureName,
+                    connection,
+                    transaction))
+            {
+                command.CommandType =
+                    CommandType.StoredProcedure;
+
+                if (parameters != null &&
+                    parameters.Length > 0)
+                {
+                    command.Parameters.AddRange(parameters);
+                }
+
+                using (SqlDataAdapter adapter =
+                    new SqlDataAdapter(command))
+                {
+                    DataTable table = new DataTable();
+
+                    adapter.Fill(table);
+
+                    return table;
+                }
             }
         }
 

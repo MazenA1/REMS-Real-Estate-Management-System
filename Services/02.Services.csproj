@@ -83,10 +83,14 @@
     <Compile Include="PropertyOwnershipService.cs" />
     <Compile Include="PropertyService.cs" />
     <Compile Include="PropertyTypeService.cs" />
+    <Compile Include="Security\EncryptionService.cs" />
+    <Compile Include="Security\FileBatch .cs" />
     <Compile Include="TenantApplicationService.cs" />
     <Compile Include="TenantService.cs" />
+    <Compile Include="UnitOwnershipRegistrationService.cs" />
     <Compile Include="UnitService.cs" />
     <Compile Include="UserService.cs" />
+    <Compile Include="Validation\UnitOwnershipRegistrationValidator.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Interfaces\04.Interfaces.csproj">
@@ -100,6 +104,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Storage\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\Microsoft.Web.WebView2.1.0.3967.48\build\Microsoft.Web.WebView2.targets" Condition="Exists('..\packages\Microsoft.Web.WebView2.1.0.3967.48\build\Microsoft.Web.WebView2.targets')" />

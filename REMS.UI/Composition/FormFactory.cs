@@ -9,13 +9,20 @@ using REMS.UI.Form_Models.Interfaces;
 using REMS.UI.Person;
 using REMS.UI.Person.Events;
 using REMS.UI.RealEstateAndUnits;
+using Services;
+using Services.Security;
 using System;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 
 namespace REMS.UI.Composition
 {
     public class FormFactory : IFormFactory
     {
+        // Globle
+        private readonly IAppLogger _logger;
+
+
         // Person
         private readonly IPersonService _personService;
         private readonly ICountryService _countryService;
@@ -50,6 +57,15 @@ namespace REMS.UI.Composition
 
 
         private readonly IDashboardStatisticsService _dashboardStatisticsService;
+
+        // Other Services.
+        private readonly IUnitOwnershipRegistrationValidator _unitOwnershipRegistrationValidatorService;
+        private readonly IFileStoradeServics _fileStoradeServics;
+        private readonly IEncryptionService _encryptionService;
+        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+
+        // UnitOwner
+        IUnitOwnershipRegistrationService _unitOwnershipRegistrationService;
         public FormFactory(
             IDashboardStatisticsService dashboardStatisticsService,
             IPropertyTypeService propertyTypeService,
@@ -73,7 +89,9 @@ namespace REMS.UI.Composition
             IPaymentMethodService paymentMethodService,
             IInvestmentPurposeService investmentPurposeService,
             IInterestLevelService interestLevelService,
-            IInvestorRegistrationService investorRegistrationService)
+            IInvestorRegistrationService investorRegistrationService,
+            IUnitOwnershipRegistrationService unitOwnershipRegistrationService,
+            IAppLogger logger)
         {
 
             _clientService = clientService;
@@ -99,6 +117,8 @@ namespace REMS.UI.Composition
             _managementCommissionTypeService = managementCommissionTypeService;
             _propertyApplicationService = propertyApplicationService;
             _dashboardStatisticsService = dashboardStatisticsService;
+            _unitOwnershipRegistrationService = unitOwnershipRegistrationService;
+            _logger = logger;
 
         }
 
@@ -131,7 +151,7 @@ namespace REMS.UI.Composition
                                   _investorRegistrationService, clientId);
 
         public Form CreateUnitOwnerRegistration(int clientId) =>
-            new frmRegistrationUnitOwner(clientId);
+            new frmRegistrationUnitOwner(clientId, _unitOwnershipRegistrationService, _logger); 
 
         public Form CreateAddEditClient() =>
             new frmAddEditClient(_clientService, _clientTypeService,
@@ -158,6 +178,7 @@ namespace REMS.UI.Composition
 
         public Form CreateMainService(Form loginForm) =>
             new frmMainService(loginForm, this);
+
     }
 }
 

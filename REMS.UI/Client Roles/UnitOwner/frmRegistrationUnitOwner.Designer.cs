@@ -266,7 +266,7 @@
             this.btnDelteCoowners.Name = "btnDelteCoowners";
             this.btnDelteCoowners.Size = new System.Drawing.Size(194, 35);
             this.btnDelteCoowners.TabIndex = 56;
-            this.btnDelteCoowners.Click += new System.EventHandler(this.btnDelteCoowners_Click);
+            this.btnDelteCoowners.Click += new System.EventHandler(this.btnDelteCoOwners_Click);
             // 
             // panel9
             // 

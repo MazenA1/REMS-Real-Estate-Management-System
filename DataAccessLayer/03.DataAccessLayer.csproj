@@ -184,6 +184,9 @@
     <Compile Include="PropertyTypeRepository.cs" />
     <Compile Include="TenantRegistrationRepository .cs" />
     <Compile Include="TenantRepository.cs" />
+    <Compile Include="UnitOfWork\SqlUnitOfWork.cs" />
+    <Compile Include="UnitOfWork\SqlUnitOfWorkFactory.cs" />
+    <Compile Include="UnitOwnershipRegistrationRepository.cs" />
     <Compile Include="UnitRepository .cs" />
     <Compile Include="UserRepository.cs" />
   </ItemGroup>

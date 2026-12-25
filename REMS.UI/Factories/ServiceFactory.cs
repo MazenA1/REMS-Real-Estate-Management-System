@@ -1,9 +1,12 @@
 ﻿using DataAccessLayer;
 using DataAccessLayer.Repositories;
+using DataAccessLayer.UnitOfWork;
 using Interfaces;
 using Interfaces.Repositories;
 using Interfaces.Services;
 using Services;
+using Services.Security;
+using Services.Validation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -168,6 +171,10 @@ namespace REMS.UI.Factories
         {
              return new ImageService();
         }
+        public static IAppLogger CreateAppLogger()
+        {
+            return new EventLogger();
+        }
         public static IInvestorService CreateInvestorService()
         {
             IAppLogger logger = new EventLogger();
@@ -241,6 +248,41 @@ namespace REMS.UI.Factories
             IAppLogger logger = new EventLogger();
 
             return new FileStorageServics(logger);
+        }
+
+        public static IUnitOwnershipRegistrationValidator CreateUnitOwnershipRegistrationValidator()
+        {
+            return new UnitOwnershipRegistrationValidator();
+        }
+
+        public static IEncryptionService CreateEncryptionService()
+        {
+
+            byte[] encryptionKey =
+                Encoding.UTF8.GetBytes(
+                    "0123456789ABCDEF0123456789ABCDEF");
+
+            return new EncryptionService(encryptionKey); 
+        }
+
+        public static IUnitOfWorkFactory CreateUnitOfWorkFactory()
+        {
+            IAppLogger logger = new EventLogger();
+             
+            return new SqlUnitOfWorkFactory(clsDataAccessSettings.ConnectionString, logger);
+        }
+
+        public static IUnitOwnershipRegistrationService CreateuUitOwnershipRegistrationService()
+        {
+
+            IUnitOwnershipRegistrationRepository repository = new UnitOwnershipRegistrationRepository();
+
+            return new UnitOwnershipRegistrationService(CreateUnitOwnershipRegistrationValidator(),
+                CreateFileStoradeServics(),
+                CreateEncryptionService(),
+                CreateUnitOfWorkFactory(),
+                repository
+                );
         }
     }
 }

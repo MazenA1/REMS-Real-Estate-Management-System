@@ -1,9 +1,14 @@
-﻿using Models;
+﻿using Interfaces;
+using Models;
 using Models.Events;
+using Models.Validation;
+using REMS.UI.Base;
 using REMS.UI.Factories;
+using REMS.UI.Global;
 using REMS.UI.RealEstateAndUnits;
 using REMS.UI.RealEstateAndUnits.Events;
 using REMS.UI.Validation;
+using Services.Validation;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,6 +16,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+
 
 namespace REMS.UI.Client_Roles.UnitOwner
 {
@@ -24,8 +30,8 @@ namespace REMS.UI.Client_Roles.UnitOwner
         private int _CuurentClientID = -1;
         private string _SelectedImagePath = string.Empty;
         private decimal _totalPercentage;
-
         private int _selectedUnitID = -1;
+        private IAppLogger _logger;
 
         /// <summary>
         /// Gets or updates the total ownership percentage
@@ -66,65 +72,26 @@ namespace REMS.UI.Client_Roles.UnitOwner
         /// </summary>
         private BindingList<UnitOwnerRegistrationItem> _Co_Owners = new BindingList<UnitOwnerRegistrationItem>();
 
-        public frmRegistrationUnitOwner(int CuurentClientID)
-        {
-            InitializeComponent();
+        private IUnitOwnershipRegistrationValidator _unitOwnershipRegistrationValidator = new UnitOwnershipRegistrationValidator();
 
-            this._CuurentClientID = CuurentClientID;
+        private IUnitOwnershipRegistrationService _unitOwnershipRegistrationService;
 
-            _InitializeForm();
-        }
-
-
-        [Conditional("DEBUG")]
-        private void _DebugTrace(string message)
-        {
-            Debug.WriteLine($"[{nameof(frmManageUnitCoOwners)}] {message}");
-        }
-
-        private decimal _GetCurrentOwnerPercentage()
-        {
-            if (decimal.TryParse(
-                txtOwnershipPercentage.Text,
-                out decimal percentage))
+        #region Constructors 
+            public frmRegistrationUnitOwner(int CuurentClientID, IUnitOwnershipRegistrationService unitOwnershipRegistrationService, IAppLogger logger)
             {
-                return percentage;
+                InitializeComponent();
+
+                this._CuurentClientID = CuurentClientID;
+                this._unitOwnershipRegistrationService = unitOwnershipRegistrationService;
+                this._logger = logger;
+
+                _InitializeForm();
             }
 
-            return 0m;
-        }
+        #endregion
 
-        /// <summary>
-        /// Recalculates the ownership summary using the current owners list
-        /// and updates the displayed owner count.
-        /// </summary>
-        private void _CalculateOwnershipSummary()
-        {
-            TotalPercentage =
-                _Co_Owners.Sum(owner => owner.OwnershipPercentage) + _GetCurrentOwnerPercentage();
 
-            _UpdatePersonCount();
-        }
-
-        private void Frm_TotalPercentageChanged(object sender, EventArgs e)
-        {
-            // Refresh the ownership summary displayed to the user.
-
-            lblTotalPercentage.Text =
-                $"{TotalPercentage}%";
-
-            lblRemainingPercentage.Text =
-                $"{100m - TotalPercentage}%";
-        }
-
-        /// <summary>
-        /// Return the total number of owners,
-        /// including the current client and all added co-owner. 
-        /// </summary>
-        private int _GetPersonCount()
-        {
-            return (this._CuurentClientID != -1 ? 1 : 0) + this._Co_Owners.Count;
-        }
+        #region Initialaization
 
         /// <summary>
         /// Configures the owners grid and binds it to the owners list.
@@ -139,6 +106,7 @@ namespace REMS.UI.Client_Roles.UnitOwner
 
             dgvUnitCoOwner.DataSource = _Co_Owners;
         }
+
 
         /// <summary>
         /// Creates and configures the columns used to display
@@ -245,6 +213,7 @@ namespace REMS.UI.Client_Roles.UnitOwner
             dgvUnitCoOwner.CellContentClick += dgvUnitCoOwner_CellContentClick;
         }
 
+
         /// <summary>
         /// Applies the visual and interaction settings
         /// for the unit co-owners grid.
@@ -337,26 +306,6 @@ namespace REMS.UI.Client_Roles.UnitOwner
             dgvUnitCoOwner.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.Black;
         }
 
-        private void dgvUnitCoOwner_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0)
-                return;
-
-            if (dgvUnitCoOwner.Columns[e.ColumnIndex].Name != "Delete")
-                return;
-
-            UnitOwnerRegistrationItem owner =
-                dgvUnitCoOwner.Rows[e.RowIndex].DataBoundItem
-                as UnitOwnerRegistrationItem;
-
-            if (owner == null)
-                return;
-
-            this._Co_Owners.Remove(owner);
-
-            //_CalculateOwnershipSummary();
-        }
-
         private void _InitializeForm()
         {
             _InitializeOwnersGrid();
@@ -364,55 +313,9 @@ namespace REMS.UI.Client_Roles.UnitOwner
             _InitializeDefultValue();
 
             TotalPercentageChanged += Frm_TotalPercentageChanged;
-            _Co_Owners.ListChanged += _Owners_ListChanged;
+            _Co_Owners.ListChanged += _CoOwners_ListChanged;
         }
 
-        /// <summary>
-        /// Responds to changes in the owners collection
-        /// and refreshes ownership summary information.
-        /// </summary>
-        private void _Owners_ListChanged(object sender, ListChangedEventArgs e)
-        {
-            switch (e.ListChangedType)
-            {
-                case ListChangedType.ItemAdded:
-                case ListChangedType.ItemDeleted:
-                case ListChangedType.Reset:
-
-                    _CalculateOwnershipSummary();
-
-                    break;
-
-                case ListChangedType.ItemChanged:
-
-                    if (e.PropertyDescriptor?.Name ==
-                        nameof(UnitOwnerRegistrationItem.OwnershipPercentage))
-                    {
-                        _CalculateOwnershipSummary();
-                    }
-
-                    break;
-            }
-
-            if (e.ListChangedType == ListChangedType.ItemChanged &&
-            e.NewIndex >= 0 &&
-            e.NewIndex < _Co_Owners.Count)
-            {
-                UnitOwnerRegistrationItem owner =
-                    _Co_Owners[e.NewIndex];
-            }
-
-        }
-
-        private void _UpdatePersonCount()
-        {
-            LabPersonCount.Text = _GetPersonCount().ToString();
-        }
-
-        /// <summary>
-        /// Initializes the default registration values
-        /// displayed when the form is opened.
-        /// </summary>
         private void _InitializeDefultValue()
         {
             txtCreationUserID.Text = Global.Global.CourentUser.UserID.ToString();
@@ -421,21 +324,96 @@ namespace REMS.UI.Client_Roles.UnitOwner
             _UpdatePersonCount();
         }
 
-        private void FrmFindProperty_PropertyAndUnitSelected(object sender, PropertyAndUnitSelectedEventArgs e)
-        {
-            this._selectedUnitID = e.Unit.UnitID;
 
-            txtSelectedUnitID.Text = e.Unit.UnitNumber.ToString() + " - " + e.Unit.BuildingNumber + " - " + e.Property.PropertyName; 
-        } 
+        #endregion
 
-        private void btnSelectUnit_Click(object sender, EventArgs e)
+
+        #region Ownership Summary
+
+            private decimal _GetCurrentOwnerPercentage()
+            {
+                if (decimal.TryParse(
+                    txtOwnershipPercentage.Text,
+                    out decimal percentage))
+                {
+                    return percentage;
+                }
+
+                return 0m;
+            }
+
+
+            /// <summary>
+            /// Recalculates the ownership summary using the current owners list
+            /// and updates the displayed owner count.
+            /// </summary>
+            private void _CalculateOwnershipSummary()
+            {
+                TotalPercentage =
+                    _Co_Owners.Sum(owner => owner.OwnershipPercentage) + _GetCurrentOwnerPercentage();
+
+                _UpdatePersonCount();
+            }
+
+            private void Frm_TotalPercentageChanged(object sender, EventArgs e)
+            {
+                // Refresh the ownership summary displayed to the user.
+
+                lblTotalPercentage.Text =
+                    $"{TotalPercentage}%";
+
+                lblRemainingPercentage.Text =
+                    $"{100m - TotalPercentage}%";
+            }
+
+
+            /// <summary>
+            /// Return the total number of owners,
+            /// including the current client and all added co-owner. 
+            /// </summary>
+            private int _GetPersonCount()
+            {
+                return (this._CuurentClientID != -1 ? 1 : 0) + (this._Co_Owners == null ? 0 : this._Co_Owners.Count);
+            }
+
+            private void _UpdatePersonCount()
+            {
+                LabPersonCount.Text = _GetPersonCount().ToString();
+            }
+
+            private void txtOwnershipPercentage_ValueChanged(object sender, EventArgs e)
         {
-            frmFindPropertyBasicInfo frm = new frmFindPropertyBasicInfo();
-            frm.PropertyAndUnitSelected += FrmFindProperty_PropertyAndUnitSelected;
-            frm.ShowDialog();
+            _CalculateOwnershipSummary();
         }
+        #endregion
 
-        private void btnAddCoOwner_Click(object sender, EventArgs e)
+
+        #region Unit Selection
+
+            /// <summary>
+            /// Initializes the default registration values
+            /// displayed when the form is opened.
+            /// </summary>
+            private void FrmFindProperty_PropertyAndUnitSelected(object sender, PropertyAndUnitSelectedEventArgs e)
+            {
+                this._selectedUnitID = e.Unit.UnitID;
+
+                txtSelectedUnitID.Text = e.Unit.UnitNumber.ToString() + " - " + e.Unit.BuildingNumber + " - " + e.Property.PropertyName; 
+            } 
+
+            private void btnSelectUnit_Click(object sender, EventArgs e)
+            {
+                frmFindPropertyBasicInfo frm = new frmFindPropertyBasicInfo();
+                frm.PropertyAndUnitSelected += FrmFindProperty_PropertyAndUnitSelected;
+                frm.ShowDialog();
+            }
+
+        #endregion
+
+
+        #region Co-Owner Management
+
+            private void btnAddCoOwner_Click(object sender, EventArgs e)
         {
             frmManageUnitCoOwners frm = new frmManageUnitCoOwners();
             frm.UnitCoOwnerSelected += FrmManageUnitCoOwners_UnitCoOwnerSelected;
@@ -443,43 +421,45 @@ namespace REMS.UI.Client_Roles.UnitOwner
         }
 
 
-        /// <summary>
-        /// Determines whether the specified client has already
-        /// been added to the owners list.
-        /// </summary>
-        /// <param name="clientID">The client ID to check.</param>
-        /// <returns>
-        /// True if the client already exists in the owners list;
-        /// otherwise, false.
-        /// </returns>
-        private bool _OwnerAlreadyExists(int ClientID)  
-        {
-            if (this._Co_Owners == null)
+            /// <summary>
+            /// Determines whether the specified client has already
+            /// been added to the owners list.
+            /// </summary>
+            /// <param name="clientID">The client ID to check.</param>
+            /// <returns>
+            /// True if the client already exists in the owners list;
+            /// otherwise, false.
+            /// </returns>
+            private bool _OwnerAlreadyExists(int ClientID)  
             {
-                return false;
+                if (this._Co_Owners == null)
+                {
+                    return false;
+                }
+
+                return this._Co_Owners.Any(Owner => Owner.ClientID == ClientID) || this._CuurentClientID == ClientID; 
             }
 
-            return this._Co_Owners.Any(Owner => Owner.ClientID == ClientID) || this._CuurentClientID == ClientID; 
-        }
 
-        /// <summary>
-        /// Returns all owners participating in the current ownership registration,
-        /// including the current owner and all added co-owners.
-        /// </summary>
-        private List<UnitOwnerRegistrationItem> _GetAllOwners()
-        {
-            List<UnitOwnerRegistrationItem> owners =
-                new List<UnitOwnerRegistrationItem>();
+            /// <summary>
+            /// Returns all owners participating in the current ownership registration,
+            /// including the current owner and all added co-owners.
+            /// </summary>
+            private List<UnitOwnerRegistrationItem> _GetAllOwners()
+            {
+                List<UnitOwnerRegistrationItem> owners =
+                    new List<UnitOwnerRegistrationItem>();
 
-            if (_CurrentOwner != null)
-                owners.Add(_CurrentOwner);
+                if (_CurrentOwner != null)
+                    owners.Add(_CurrentOwner);
 
-            owners.AddRange(_Co_Owners);
+                owners.AddRange(_Co_Owners);
 
-            return owners;
-        }
+                return owners;
+            }
 
-        private void FrmManageUnitCoOwners_UnitCoOwnerSelected(object sender ,UnitCoOwnerSelectedEventArgs e)  
+
+            private void FrmManageUnitCoOwners_UnitCoOwnerSelected(object sender ,UnitCoOwnerSelectedEventArgs e)  
         {
 
             UnitOwnerRegistrationItem SelectedCo_Owner = e.Owner;
@@ -498,12 +478,76 @@ namespace REMS.UI.Client_Roles.UnitOwner
 
         }
 
-        private void btnDelteCoowners_Click(object sender, EventArgs e)
+
+            private void btnDelteCoOwners_Click(object sender, EventArgs e)
         {
             this._Co_Owners.Clear();
         }
 
-        private bool _ValidateForm() 
+
+            private void dgvUnitCoOwner_CellContentClick(object sender, DataGridViewCellEventArgs e)
+            {
+                if (e.RowIndex < 0)
+                    return;
+
+                if (dgvUnitCoOwner.Columns[e.ColumnIndex].Name != "Delete")
+                    return;
+
+                UnitOwnerRegistrationItem owner =
+                    dgvUnitCoOwner.Rows[e.RowIndex].DataBoundItem
+                    as UnitOwnerRegistrationItem;
+
+                if (owner == null)
+                    return;
+
+                this._Co_Owners.Remove(owner);
+
+                //_CalculateOwnershipSummary();
+            }
+
+
+            /// <summary>
+            /// Responds to changes in the owners collection
+            /// and refreshes ownership summary information.
+            /// </summary>
+            private void _CoOwners_ListChanged(object sender, ListChangedEventArgs e)
+            {
+                switch (e.ListChangedType)
+                {
+                    case ListChangedType.ItemAdded:
+                    case ListChangedType.ItemDeleted:
+                    case ListChangedType.Reset:
+
+                        _CalculateOwnershipSummary();
+
+                        break;
+
+                    case ListChangedType.ItemChanged:
+
+                        if (e.PropertyDescriptor?.Name ==
+                            nameof(UnitOwnerRegistrationItem.OwnershipPercentage))
+                        {
+                            _CalculateOwnershipSummary();
+                        }
+
+                        break;
+                }
+
+                if (e.ListChangedType == ListChangedType.ItemChanged &&
+                e.NewIndex >= 0 &&
+                e.NewIndex < _Co_Owners.Count)
+                {
+                    UnitOwnerRegistrationItem owner =
+                        _Co_Owners[e.NewIndex];
+                }
+
+            }
+
+        #endregion
+
+
+        #region Validation
+            private bool _ValidateForm() 
         {
             bool isValid = true;
 
@@ -519,7 +563,12 @@ namespace REMS.UI.Client_Roles.UnitOwner
             return isValid;
 
         }
-        private UnitOwnerRegistrationItem _BuildCurrentOwnerRegistration()
+
+        #endregion
+
+
+        #region Registration
+        private void _BuildCurrentOwnerRegistration()
         {
             if (!_ValidateForm())
             {
@@ -527,10 +576,11 @@ namespace REMS.UI.Client_Roles.UnitOwner
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
-                return null;
+                return;
             }
 
-            return new UnitOwnerRegistrationItem() 
+
+            this._CurrentOwner = new UnitOwnerRegistrationItem() 
             {
                 ClientID = this._CuurentClientID,
                 PersonID = -1,
@@ -543,15 +593,77 @@ namespace REMS.UI.Client_Roles.UnitOwner
                 OwnershipPercentage = Convert.ToDecimal(txtOwnershipPercentage.Text),
                 
             } ;
+
+        }
+
+        private UnitOwnerRegistrationData _BuildRegistrationData(int UnitID, List<UnitOwnerRegistrationItem> owners)
+        {
+            return new UnitOwnerRegistrationData()
+            {
+                UnitID = UnitID,
+                CreatedByUserID = Global.Global.CourentUser.UserID,
+                OwnershipStartDate = DateTime.Now,
+                Owners = owners
+            };
+        }
+
+        private void _ShowValidationErrors(
+        IReadOnlyList<string> Errors)
+        {
+            if (Errors == null || Errors.Count == 0)
+                return;
+
+            string errorsMessage =
+                string.Join(
+                    Environment.NewLine,
+                    Errors.Select(
+                        error => $"• {error}"));
+
+            MessageBox.Show(
+                errorsMessage,
+                "Validation Errors",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
-            UnitOwnerRegistrationItem CurrentOwnerRegistrationItem
-                = _BuildCurrentOwnerRegistration();
+            _BuildCurrentOwnerRegistration();
+
+            List<UnitOwnerRegistrationItem> owners = _GetAllOwners();
+
+            UnitOwnerRegistrationData unitOwnerRegistrationData =
+                _BuildRegistrationData(this._selectedUnitID, owners);
+
+            try
+            {
+                OperationResult<List<UnitOwnershipRegistrationResultItem>> operationResult =
+                    _unitOwnershipRegistrationService.Register(unitOwnerRegistrationData);
+
+                if (operationResult.Errors.Count > 0)
+                    _ShowValidationErrors(operationResult.Errors);
+
+                if (operationResult.Success)
+                    MessageBox.Show("تم تسجيل ملكية الوحدة بنجاح");
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    "Unexpected error while registering unit ownership.",
+                    ex);
+
+                MessageBox.Show(
+                    "حدث خطأ غير متوقع أثناء تسجيل الملكية.");
+            }
+
         }
 
-        private void LlAddDeedImage_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        #endregion
+
+
+        #region Deed Image
+            private void LlAddDeedImage_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             openFileDialog1.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.gif;*.bmp";
 
@@ -571,9 +683,7 @@ namespace REMS.UI.Client_Roles.UnitOwner
             }
         }
 
-        private void txtOwnershipPercentage_ValueChanged(object sender, EventArgs e)
-        {
-            _CalculateOwnershipSummary();
-        }
+        #endregion
+
     }
 }

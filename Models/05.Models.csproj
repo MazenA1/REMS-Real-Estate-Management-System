@@ -87,6 +87,8 @@
     <Compile Include="ManagementCommissionType.cs" />
     <Compile Include="Owner.cs" />
     <Compile Include="PaymentMethod.cs" />
+    <Compile Include="Persistence\UnitOwnerRecord.cs" />
+    <Compile Include="Persistence\UnitOwnershipRecord.cs" />
     <Compile Include="Person.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Property.cs" />
@@ -94,7 +96,10 @@
     <Compile Include="PropertyManagement.cs" />
     <Compile Include="PropertyOwnership.cs" />
     <Compile Include="PropertyType.cs" />
+    <Compile Include="Results\OperationResult.cs" />
+    <Compile Include="Results\UnitOwnershipRegistrationResultItem.cs" />
     <Compile Include="StorageFileResult.cs" />
+    <Compile Include="Storge\StagedFile.cs" />
     <Compile Include="Tenant.cs" />
     <Compile Include="Unit.cs" />
     <Compile Include="UnitOwner.cs" />
@@ -102,6 +107,7 @@
     <Compile Include="UnitOwnerRegistrationItem.cs" />
     <Compile Include="UnitOwnerShips.cs" />
     <Compile Include="User.cs" />
+    <Compile Include="Validation\ValidationResult.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Entities\" />
