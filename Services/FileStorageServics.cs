@@ -161,5 +161,30 @@ namespace Services
             return false;
         }
 
+        public IFileBatch CreateBatch()
+        {
+            return new FileBatch(this._rootPath, this._appLogger); 
+        }
+
+        public IReadOnlyList<string> ValidateSource(
+            string sourcePath,
+            StoredFileType fileType)
+        {
+            var errors = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(sourcePath))
+            {
+                errors.Add("File path is required.");
+                return errors;
+            }
+
+            if (!File.Exists(sourcePath))
+            {
+                errors.Add("The selected file does not exist.");
+                return errors;
+            }
+
+            return errors;
+        }
     }
 }

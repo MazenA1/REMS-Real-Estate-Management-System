@@ -2,6 +2,7 @@
 using REMS.UI.Factories;
 using REMS.UI.Form_Models.Services;
 using Services;
+using Services.Security;
 
 namespace REMS.UI.Composition
 {
@@ -113,7 +114,14 @@ namespace REMS.UI.Composition
                     ServiceFactory.CreateInterestLevelService(),
 
                 investorRegistrationService:
-                    ServiceFactory.CreateInvestorRegistrationService());
+                    ServiceFactory.CreateInvestorRegistrationService(),
+
+
+                unitOwnershipRegistrationService:
+                    ServiceFactory.CreateuUitOwnershipRegistrationService(),
+
+                logger: ServiceFactory.CreateAppLogger()
+            );
         }
     }
 }

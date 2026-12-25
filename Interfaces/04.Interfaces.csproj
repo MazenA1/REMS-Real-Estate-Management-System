@@ -66,6 +66,8 @@
     <Compile Include="IDashboardStatisticsService.cs" />
     <Compile Include="IDistrictRepository.cs" />
     <Compile Include="IDistrictService.cs" />
+    <Compile Include="IEncryptionService.cs" />
+    <Compile Include="IFileBatch.cs" />
     <Compile Include="IFileStoradeServics.cs" />
     <Compile Include="IImageService.cs" />
     <Compile Include="IInterestLevelRepository.cs" />
@@ -101,6 +103,10 @@
     <Compile Include="ITenantRegistrationRepository.cs" />
     <Compile Include="ITenantRepository.cs" />
     <Compile Include="ITenantService.cs" />
+    <Compile Include="IUnitOfWork.cs" />
+    <Compile Include="IUnitOfWorkFactory.cs" />
+    <Compile Include="IUnitOwnershipRegistrationRepository.cs" />
+    <Compile Include="IUnitOwnershipRegistrationService.cs" />
     <Compile Include="IUnitOwnershipRegistrationValidator.cs" />
     <Compile Include="IUnitRepository.cs" />
     <Compile Include="IUnitService.cs" />
